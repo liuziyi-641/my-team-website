@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 荔枝智慧农业平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 微软雅黑; }
+        body { background: #f5f7fa; color: #333; }
+        .header { background: #fff; padding: 15px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .header .container { width: 90%; max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: #165DFF; font-size: 20px; font-weight: bold; }
+        .logout { background: #ff4d4f; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+        .container { width: 90%; max-width: 800px; margin: 30px auto; }
+        .profile-box { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .profile-title { font-size: 18px; font-weight: bold; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #e5e6eb; }
+        .form-item { margin-bottom: 20px; }
+        .form-item label { display: block; margin-bottom: 8px; font-size: 14px; }
+        .form-item input { width: 100%; max-width: 400px; padding: 10px 15px; border: 1px solid #e5e6eb; border-radius: 6px; outline: none; }
+        .form-item input:focus { border-color: #165DFF; }
+        .form-item span { color: #666; font-size: 12px; margin-top: 5px; display: block; }
+        #saveBtn { background: #165DFF; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+        #saveBtn:hover { background: #0E42C1; }
+    </style>
+    <script src="global.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="logo">荔枝智慧农业平台</div>
+            <button class="logout" id="logoutBtn">退出登录</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="profile-box">
+            <div class="profile-title">个人信息修改</div>
+            <div class="form-item">
+                <label>用户ID</label>
+                <input type="text" id="userId" disabled>
+                <span>ID为系统唯一标识，不可修改</span>
+            </div>
+            <div class="form-item">
+                <label>用户姓名 <span style="color:red">*</span></label>
+                <input type="text" id="userName" placeholder="请输入您的姓名">
+            </div>
+            <div class="form-item">
+                <label>手机号 <span style="color:red">*</span></label>
+                <input type="tel" id="userPhone" placeholder="请输入您的手机号">
+            </div>
+            <div class="form-item">
+                <label>用户角色</label>
+                <input type="text" id="userRole" disabled>
+                <span>角色不可修改，如需变更请联系管理员</span>
+            </div>
+            <div class="form-item">
+                <label>信用等级</label>
+                <input type="text" id="userCredit" disabled>
+            </div>
+            <button id="saveBtn">保存修改</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 登录校验，未登录跳回登录页
+            const user = checkAuth();
+            if (!user) return;
+
+            // 页面加载时，填充当前用户信息
+            document.getElementById('userId').value = user.id || '';
+            document.getElementById('userName').value = user.name || '';
+            document.getElementById('userPhone').value = user.phone || '';
+            document.getElementById('userRole').value = user.role === 'grower' ? '种植户' : user.role === 'merchant' ? '采购商' : '系统管理员';
+            document.getElementById('userCredit').value = user.creditLevel || '';
+
+            // 核心：保存修改按钮 - 调用global.js方法，永久保存到本地
+            document.getElementById('saveBtn').addEventListener('click', function() {
+                const newName = document.getElementById('userName').value.trim();
+                const newPhone = document.getElementById('userPhone').value.trim();
+
+                if (!newName) return toast('请输入姓名', 'error');
+                if (!newPhone) return toast('请输入手机号', 'error');
+                // 简单手机号验证
+                if (!/^1[3-9]\d{9}$/.test(newPhone)) return toast('请输入正确的手机号', 'error');
+
+                // 调用global.js的保存方法，数据自动同步到本地存储
+                saveUserProfile({ name: newName, phone: newPhone });
+                // 保存成功后刷新页面，显示最新数据
+                setTimeout(() => window.location.reload(), 1500);
+            });
+
+            // 退出登录
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                if (await confirm('确认退出？', '退出后将返回登录页')) logout();
+            });
+        })();
+    </script>
+</body>
+</html>

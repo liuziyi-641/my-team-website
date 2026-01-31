@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>荔枝智慧农业 - 阶梯式保障定制大厅</title>
+    <script src="global.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif;}
+        body{background:#f5f7fa;color:#333;line-height:1.6;}
+        .nav-bar{background:#165DFF;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;box-shadow:0 2px 8px rgba(22,93,255,0.2);position:sticky;top:0;z-index:999;}
+        .nav-left{display:flex;align-items:center;gap:20px;}
+        .logo{color:#fff;font-size:20px;font-weight:bold;display:flex;align-items:center;gap:8px;}
+        .nav-menu{display:flex;align-items:center;gap:1px;}
+        .nav-item{color:#fff;text-decoration:none;padding:0 20px;font-size:16px;line-height:60px;transition:all 0.3s;display:inline-block;}
+        .nav-item.active,.nav-item:hover{background:#0E42C1;}
+        .nav-right{display:flex;align-items:center;gap:20px;color:#fff;font-size:14px;}
+        .nav-right a{color:#fff;text-decoration:none;}
+        .user-info{display:flex;align-items:center;gap:8px;}
+        .logout-btn{cursor:pointer;padding:4px 8px;border-radius:4px;background:rgba(255,255,255,0.2);transition:all 0.3s;}
+        .logout-btn:hover{background:rgba(255,255,255,0.3);}
+        .container{width:1280px;margin:20px auto;padding-bottom:50px;}
+        .page-title{font-size:24px;font-weight:bold;margin-bottom:20px;color:#165DFF;display:flex;align-items:center;gap:10px;}
+        .page-desc{font-size:14px;color:#666;margin-bottom:30px;padding-left:5px;border-left:3px solid #e5e6eb;}
+        .product-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:30px;}
+        .product-card{background:#fff;border-radius:8px;padding:25px;box-shadow:0 2px 12px rgba(0,0,0,0.08);transition:all 0.3s;border-top:4px solid #165DFF;}
+        .product-card:hover{transform:translateY(-5px);box-shadow:0 4px 16px rgba(22,93,255,0.15);}
+        .product-card.high{border-top-color:#52c41a;}
+        .product-card.mid{border-top-color:#faad14;}
+        .product-card.low{border-top-color:#ff4d4f;}
+        .product-card h3{font-size:18px;color:#165DFF;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+        .product-card p{font-size:14px;color:#666;line-height:1.6;margin-bottom:15px;}
+        .product-card .feature{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:14px;color:#333;}
+        .product-card .feature i{color:#52c41a;}
+        .product-card .price{font-size:16px;font-weight:bold;color:#ff4d4f;margin:15px 0;}
+        .product-card .btn{width:100%;padding:10px;border:none;border-radius:6px;background:#165DFF;color:#fff;cursor:pointer;font-size:14px;transition:all 0.3s;}
+        .product-card .btn:hover{background:#0E42C1;}
+        .my-insurance{background:#fff;border-radius:8px;padding:25px;box-shadow:0 2px 12px rgba(0,0,0,0.08);margin-top:30px;}
+        .my-insurance .title{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #f5f7fa;}
+        .my-insurance h3{font-size:18px;color:#165DFF;display:flex;align-items:center;gap:8px;}
+        .insurance-list{width:100%;border-collapse:collapse;font-size:14px;}
+        .insurance-list th,.insurance-list td{padding:12px 15px;text-align:left;border-bottom:1px solid #f5f7fa;}
+        .insurance-list th{background:#f9fbff;font-weight:bold;color:#333;}
+        .insurance-list .status{padding:2px 8px;border-radius:12px;font-size:12px;}
+        .status-active{background:#f0fff4;color:#52c41a;}
+        .status-pending{background:#fff7e6;color:#faad14;}
+        .status-expired{background:#f5f7fa;color:#666;}
+        .empty{text-align:center;padding:50px 0;color:#999;font-size:14px;}
+        .empty i{font-size:48px;margin-bottom:10px;display:block;}
+        @media(max-width:1300px){
+            .container{width:95%;}
+            .product-cards{grid-template-columns:repeat(2,1fr);}
+        }
+        @media(max-width:768px){
+            .nav-bar{padding:0 10px;}
+            .logo{font-size:16px;}
+            .nav-item{padding:0 8px;font-size:14px;}
+            .nav-right{gap:10px;}
+            .product-cards{grid-template-columns:1fr;}
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div class="nav-left">
+            <div class="logo"><i>🌐</i> 荔枝智慧农业平台</div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-item">智慧决策驾驶舱</a>
+                <a href="ai-assess.html" class="nav-item">AI物候评估中心</a>
+                <a href="insurance-hall.html" class="nav-item active">阶梯式保障定制大厅</a>
+                <a href="marketplace.html" class="nav-item">智荔链B2B产销大厅</a>
+                <a href="user-center.html" class="nav-item">个人中心</a>
+            </div>
+        </div>
+        <div class="nav-right" id="userNav">
+            <div class="loading" style="color:#fff;">加载中...</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-title"><i>🛡️</i> 阶梯式保障定制大厅</div>
+        <div class="page-desc">
+            为荔枝种植户提供三类阶梯式价格保障方案，精准匹配不同果园的风险承受能力与收益预期，锁定最低收益，有效降低市场价格波动带来的损失。<br>
+            保障流程：选择方案 → 选择果园 → 测算保费 → 提交投保 → 审核生效 → 到期结算/出险理赔。
+        </div>
+
+        <div class="product-cards">
+            <div class="product-card high">
+                <h3><i>🏆</i> 优质优价保障</h3>
+                <p>适合A级优质果园，锁定高于市场指导价的收购价格，保障优质果的溢价收益，同时承担较高的保费成本。</p>
+                <div class="feature"><i>✅</i> 保障价格：指导价×1.3~1.5倍</div>
+                <div class="feature"><i>✅</i> 保费比例：保障金额的5%</div>
+                <div class="feature"><i>✅</i> 赔付触发：实际收购价＜保障价格</div>
+                <div class="price">示例：保障金额100万 → 保费50,000元</div>
+                <button class="btn" data-type="high">立即定制</button>
+            </div>
+            <div class="product-card mid">
+                <h3><i>📊</i> 稳健收益保障</h3>
+                <p>适合B级中等果园，锁定市场指导价作为最低收益，平衡风险与成本，适合追求稳定收益的种植户。</p>
+                <div class="feature"><i>✅</i> 保障价格：指导价×1.0~1.2倍</div>
+                <div class="feature"><i>✅</i> 保费比例：保障金额的3%</div>
+                <div class="feature"><i>✅</i> 赔付触发：实际收购价＜保障价格</div>
+                <div class="price">示例：保障金额50万 → 保费15,000元</div>
+                <button class="btn" data-type="mid">立即定制</button>
+            </div>
+            <div class="product-card low">
+                <h3><i>🛡️</i> 成本兜底保障</h3>
+                <p>适合C级普通果园，锁定种植成本作为最低保障，仅覆盖基本损失，保费成本最低。</p>
+                <div class="feature"><i>✅</i> 保障价格：指导价×0.8~1.0倍</div>
+                <div class="feature"><i>✅</i> 保费比例：保障金额的1.5%</div>
+                <div class="feature"><i>✅</i> 赔付触发：实际收购价＜保障价格</div>
+                <div class="price">示例：保障金额30万 → 保费4,500元</div>
+                <button class="btn" data-type="low">立即定制</button>
+            </div>
+        </div>
+
+        <div class="my-insurance">
+            <div class="title">
+                <h3><i>📋</i> 我的保障方案</h3>
+                <button class="btn primary-btn" id="refreshBtn"><i>🔄</i> 刷新</button>
+            </div>
+            <table class="insurance-list" id="insuranceList">
+                <thead>
+                    <tr>
+                        <th>保障编号</th>
+                        <th>果园名称</th>
+                        <th>方案类型</th>
+                        <th>保障金额</th>
+                        <th>保费</th>
+                        <th>保障期限</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="8" class="empty"><i>📭</i> 加载我的保障方案中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const user = checkAuth();
+        if (!user) return;
+
+        function renderUserNav() {
+            const userNav = document.getElementById('userNav');
+            userNav.innerHTML = `
+                <div class="user-info">
+                    <i>👤</i> ${user.name}（${user.role === 'grower' ? '种植户' : user.role === 'merchant' ? '采购商' : '系统管理员'}）
+                </div>
+                <a href="user-center.html" class="user-center"><i>⚙️</i> 个人中心</a>
+                <div class="logout-btn" id="logoutBtn"><i>🚪</i> 退出登录</div>
+            `;
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                if (await confirm('提示', '您确定要退出登录吗？')) {
+                    loading(true);
+                    recordLog(user, 'logout', `用户${user.name}退出平台`);
+                    setTimeout(() => {
+                        logout();
+                        loading(false);
+                    }, 500);
+                }
+            });
+            if (user.role === 'admin') {
+                const navMenu = document.querySelector('.nav-menu');
+                const adminItem = document.createElement('a');
+                adminItem.href = 'admin-system.html';
+                adminItem.className = 'nav-item';
+                adminItem.innerText = '后台管理系统';
+                adminItem.style.marginLeft = '1px';
+                navMenu.appendChild(adminItem);
+            }
+        }
+
+        function renderMyInsurance() {
+            const tbody = document.getElementById('insuranceList').querySelector('tbody');
+            const platformData = getPlatformData();
+            if (!platformData || !platformData.insurance) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty"><i>📭</i> 暂无保障方案</td></tr>';
+                return;
+            }
+            const myInsurance = user.role === 'grower' 
+                ? platformData.insurance.filter(item => item.ownerId === user.id)
+                : platformData.insurance;
+            if (myInsurance.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty"><i>📭</i> 您暂无保障方案，点击上方卡片定制</td></tr>';
+                return;
+            }
+            tbody.innerHTML = myInsurance.map(item => `
+                <tr>
+                    <td>${item.id}</td>
+                    <td>${item.orchardName}</td>
+                    <td>${item.typeName}</td>
+                    <td>¥${(item.amount / 10000).toFixed(2)}万</td>
+                    <td>¥${item.premium.toLocaleString()}</td>
+                    <td>${item.startDate} 至 ${item.endDate}</td>
+                    <td><span class="status ${item.status === '保障中' ? 'status-active' : item.status === '待审核' ? 'status-pending' : 'status-expired'}">${item.status}</span></td>
+                    <td>
+                        <button class="btn normal-btn" data-id="${item.id}">详情</button>
+                        ${item.status === '保障中' ? '<button class="btn danger-btn" data-id="${item.id}">终止</button>' : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function initPage() {
+            loading(true);
+            setTimeout(() => {
+                renderUserNav();
+                renderMyInsurance();
+                loading(false);
+                recordLog(user, 'visit', `用户${user.name}访问阶梯式保障定制大厅`);
+            }, 600);
+        }
+
+        document.getElementById('refreshBtn').addEventListener('click', renderMyInsurance);
+        document.querySelectorAll('.product-card .btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                if (user.role !== 'grower') {
+                    toast('只有种植户可以定制保障方案', 'error');
+                    return;
+                }
+                toast('保障方案定制功能开发中，敬请期待', 'info');
+            });
+        });
+
+        initPage();
+    </script>
+</body>
+</html>

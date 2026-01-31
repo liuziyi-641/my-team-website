@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产销大厅 - 荔枝智慧农业平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 微软雅黑; }
+        body { background: #f5f7fa; color: #333; }
+        .header { background: #fff; padding: 15px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .header .container { width: 90%; max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: #165DFF; font-size: 20px; font-weight: bold; }
+        .logout { background: #ff4d4f; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+        .container { width: 90%; max-width: 1200px; margin: 30px auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .module { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .module-title { font-size: 18px; font-weight: bold; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #e5e6eb; display: flex; justify-content: space-between; align-items: center; }
+        .release-btn { background: #165DFF; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .data-list { margin-top: 15px; }
+        .data-item { padding: 15px; border: 1px solid #e5e6eb; border-radius: 6px; margin-bottom: 10px; }
+        .data-item h4 { color: #165DFF; margin-bottom: 10px; }
+        .data-item p { font-size: 14px; color: #666; margin-bottom: 5px; }
+        .empty-tip { text-align: center; padding: 40px 0; color: #999; }
+        /* 发布弹窗 */
+        .modal-mask { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 999; }
+        .modal-box { background: #fff; width: 90%; max-width: 400px; padding: 30px; border-radius: 8px; }
+        .modal-title { font-size: 18px; font-weight: bold; margin-bottom: 20px; }
+        .form-item { margin-bottom: 15px; }
+        .form-item label { display: block; margin-bottom: 5px; font-size: 14px; }
+        .form-item input, .form-item select { width: 100%; padding: 10px; border: 1px solid #e5e6eb; border-radius: 6px; outline: none; }
+        .modal-btn { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .modal-btn button { padding: 8px 16px; border-radius: 6px; cursor: pointer; border: none; }
+        .cancel-btn { background: #e5e6eb; color: #333; }
+        .submit-btn { background: #165DFF; color: #fff; }
+    </style>
+    <script src="global.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="logo">荔枝智慧农业平台 - 产销大厅</div>
+            <button class="logout" id="logoutBtn">退出登录</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 我的货源/发布货源 -->
+        <div class="module">
+            <div class="module-title">
+                货源供应
+                <button class="release-btn" id="releaseSupplyBtn">发布货源</button>
+            </div>
+            <div class="data-list" id="supplyList"></div>
+        </div>
+
+        <!-- 采购需求 -->
+        <div class="module">
+            <div class="module-title">采购需求</div>
+            <div class="data-list" id="demandList"></div>
+        </div>
+    </div>
+
+    <!-- 发布货源弹窗 -->
+    <div class="modal-mask" id="supplyModal">
+        <div class="modal-box">
+            <div class="modal-title">发布荔枝货源</div>
+            <div class="form-item">
+                <label>荔枝品种 <span style="color:red">*</span></label>
+                <select id="productType">
+                    <option value="妃子笑">妃子笑</option>
+                    <option value="桂味">桂味</option>
+                    <option value="糯米糍">糯米糍</option>
+                    <option value="白糖罂">白糖罂</option>
+                </select>
+            </div>
+            <div class="form-item">
+                <label>所属果园 <span style="color:red">*</span></label>
+                <select id="orchardId"></select>
+            </div>
+            <div class="form-item">
+                <label>供应数量（斤）<span style="color:red">*</span></label>
+                <input type="number" id="supplyNum" placeholder="请输入供应数量" min="100">
+            </div>
+            <div class="form-item">
+                <label>单价（元/斤）<span style="color:red">*</span></label>
+                <input type="number" id="supplyPrice" placeholder="请输入单价" step="0.1" min="5">
+            </div>
+            <div class="form-item">
+                <label>预计上市时间 <span style="color:red">*</span></label>
+                <input type="date" id="harvestTime" min="2026-05-01" max="2026-07-31">
+            </div>
+            <div class="modal-btn">
+                <button class="cancel-btn" id="cancelBtn">取消</button>
+                <button class="submit-btn" id="submitSupplyBtn">提交发布</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 1. 登录校验
+            const user = checkAuth();
+            if (!user) return;
+
+            // 2. 加载数据
+            const platformData = getPlatformData();
+            const orchardList = platformData.orchard || [];
+            const supplyList = platformData.supply || [];
+            const demandList = platformData.demand || [];
+            // 过滤当前用户的果园（发布货源用）
+            const myOrchard = orchardList.filter(item => item.ownerId === user.id);
+            // 非种植户隐藏发布货源按钮
+            if (user.role !== 'grower') {
+                document.getElementById('releaseSupplyBtn').style.display = 'none';
+            }
+
+            // 3. 渲染货源列表
+            function renderSupplyList() {
+                const container = document.getElementById('supplyList');
+                if (supplyList.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">暂无货源信息</div>';
+                    return;
+                }
+                container.innerHTML = supplyList.map(item => `
+                    <div class="data-item">
+                        <h4>${item.product} - ${item.orchardName}</h4>
+                        <p>供应商：${item.ownerName}</p>
+                        <p>供应数量：${item.quantity} 斤</p>
+                        <p>单价：¥${item.price}/斤</p>
+                        <p>预计上市：${item.harvestTime}</p>
+                        <p>货源状态：${item.status}</p>
+                    </div>
+                `).join('');
+            }
+
+            // 4. 渲染采购需求列表
+            function renderDemandList() {
+                const container = document.getElementById('demandList');
+                if (demandList.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">暂无采购需求</div>';
+                    return;
+                }
+                container.innerHTML = demandList.map(item => `
+                    <div class="data-item">
+                        <h4>${item.product} - ${item.buyerCompany}</h4>
+                        <p>需求数量：${item.quantity} 斤</p>
+                        <p>价格区间：¥${item.priceRange}/斤</p>
+                        <p>交货地址：${item.address}</p>
+                        <p>需求时间：${item.demandTime}</p>
+                        <p>紧急程度：${item.status}</p>
+                    </div>
+                `).join('');
+            }
+
+            // 5. 初始化发布货源弹窗的果园下拉框
+            function initOrchardSelect() {
+                const select = document.getElementById('orchardId');
+                if (myOrchard.length === 0) {
+                    select.innerHTML = '<option value="">暂无所属果园</option>';
+                    document.getElementById('releaseSupplyBtn').disabled = true;
+                    document.getElementById('releaseSupplyBtn').style.opacity = '0.6';
+                    toast('请先添加果园再发布货源', 'warning');
+                    return;
+                }
+                select.innerHTML = myOrchard.map(item => `<option value="${item.id}">${item.name}</option>`).join('');
+            }
+
+            // 6. 打开/关闭发布弹窗
+            document.getElementById('releaseSupplyBtn').addEventListener('click', () => {
+                document.getElementById('supplyModal').style.display = 'flex';
+                // 默认填充上市时间
+                document.getElementById('harvestTime').value = '2026-06-10';
+            });
+            document.getElementById('cancelBtn').addEventListener('click', () => {
+                document.getElementById('supplyModal').style.display = 'none';
+            });
+            // 点击遮罩关闭弹窗
+            document.getElementById('supplyModal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('supplyModal')) {
+                    document.getElementById('supplyModal').style.display = 'none';
+                }
+            });
+
+            // 7. 核心：提交发布货源 - 数据保存到本地存储
+            document.getElementById('submitSupplyBtn').addEventListener('click', () => {
+                const product = document.getElementById('productType').value;
+                const orchardId = document.getElementById('orchardId').value;
+                const quantity = document.getElementById('supplyNum').value.trim();
+                const price = document.getElementById('supplyPrice').value.trim();
+                const harvestTime = document.getElementById('harvestTime').value;
+
+                // 验证
+                if (!orchardId) return toast('请选择所属果园', 'error');
+                if (!quantity || quantity < 100) return toast('供应数量不能少于100斤', 'error');
+                if (!price || price < 5) return toast('单价不能低于5元/斤', 'error');
+                if (!harvestTime) return toast('请选择预计上市时间', 'error');
+
+                // 获取果园名称
+                const orchardName = myOrchard.find(item => item.id === orchardId).name;
+                // 构造货源数据
+                const newSupply = {
+                    orchardId,
+                    orchardName,
+                    ownerId: user.id,
+                    ownerName: user.name,
+                    product,
+                    quantity: Number(quantity),
+                    price: Number(price),
+                    harvestTime
+                };
+                // 调用global.js方法发布，数据自动保存到本地
+                publishSupply(newSupply);
+                // 关闭弹窗+刷新页面
+                document.getElementById('supplyModal').style.display = 'none';
+                setTimeout(() => window.location.reload(), 1500);
+            });
+
+            // 8. 退出登录
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                if (await confirm('确认退出？', '退出后将返回登录页')) logout();
+            });
+
+            // 9. 页面加载初始化
+            window.onload = function() {
+                loading(true);
+                setTimeout(() => {
+                    initOrchardSelect();
+                    renderSupplyList();
+                    renderDemandList();
+                    loading(false);
+                }, 500);
+            };
+        })();
+    </script>
+</body>
+</html>

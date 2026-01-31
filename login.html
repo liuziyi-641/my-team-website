@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>荔枝智慧农业平台 - 登录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 微软雅黑; }
+        body { background: #f5f7fa; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .login-box { background: #fff; width: 100%; max-width: 400px; padding: 30px; border-radius: 10px; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
+        .login-title { text-align: center; font-size: 24px; color: #165DFF; margin-bottom: 30px; font-weight: bold; }
+        .form-item { margin-bottom: 20px; }
+        .form-item label { display: block; font-size: 14px; color: #333; margin-bottom: 8px; }
+        .form-item input, .form-item select { width: 100%; padding: 12px 15px; border: 1px solid #e5e6eb; border-radius: 6px; font-size: 14px; outline: none; }
+        .form-item input:focus, .form-item select:focus { border-color: #165DFF; }
+        #loginBtn { width: 100%; padding: 12px; background: #165DFF; color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+        #loginBtn:hover { background: #0E42C1; }
+        .tip { text-align: center; margin-top: 15px; font-size: 12px; color: #666; line-height: 1.5; }
+        .tip .red { color: #ff4d4f; font-weight: bold; }
+    </style>
+    <script src="global.js"></script>
+</head>
+<body>
+    <div class="login-box">
+        <div class="login-title">荔枝智慧农业平台</div>
+        <div class="form-item">
+            <label>用户角色 <span class="red">*</span></label>
+            <select id="userRole">
+                <option value="">-- 请选择登录角色 --</option>
+                <option value="grower">种植户</option>
+                <option value="merchant">采购商</option>
+                <option value="admin">系统管理员</option>
+            </select>
+        </div>
+        <div class="form-item">
+            <label>账号/手机号 <span class="red">*</span></label>
+            <input type="text" id="account" placeholder="请输入账号/手机号">
+        </div>
+        <div class="form-item">
+            <label>登录密码 <span class="red">*</span></label>
+            <input type="password" id="password" placeholder="请输入登录密码">
+        </div>
+        <button id="loginBtn">立即登录</button>
+        <div class="tip">
+            测试账号提示：<br>
+            种植户：13800138000 / 123456<br>
+            采购商：13900139000 / 123456<br>
+            管理员：admin / admin888<br>
+            选择角色后将<span class="red">自动填充账号密码</span>，直接点登录即可
+        </div>
+    </div>
+
+    <script>
+        // 核心：选角色自动填充账号密码，解决「不知道怎么登录」
+        document.getElementById('userRole').addEventListener('change', function() {
+            const role = this.value;
+            const account = document.getElementById('account');
+            const pwd = document.getElementById('password');
+            if (role === 'grower') {
+                account.value = '13800138000';
+                pwd.value = '123456';
+            } else if (role === 'merchant') {
+                account.value = '13900139000';
+                pwd.value = '123456';
+            } else if (role === 'admin') {
+                account.value = 'admin';
+                pwd.value = 'admin888';
+            } else {
+                account.value = '';
+                pwd.value = '';
+            }
+        });
+
+        // 登录按钮点击：验证+调用global.js登录（自动保存数据到本地）
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            const role = document.getElementById('userRole').value;
+            const account = document.getElementById('account').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            // 简单验证，避免空输入
+            if (!role) return toast('请选择登录角色', 'error');
+            if (!account) return toast('请输入账号/手机号', 'error');
+            if (!password) return toast('请输入登录密码', 'error');
+            
+            // 调用global.js的登录方法，自动保存用户数据到本地存储
+            login(role, account, password);
+        });
+    </script>
+</body>
+</html>

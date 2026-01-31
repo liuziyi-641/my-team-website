@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理系统 - 荔枝智慧农业平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 微软雅黑; }
+        body { background: #f5f7fa; color: #333; }
+        .header { background: #fff; padding: 15px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .header .container { width: 90%; max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: #165DFF; font-size: 20px; font-weight: bold; }
+        .logout { background: #ff4d4f; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+        .container { width: 90%; max-width: 1200px; margin: 30px auto; }
+        /* 标签页样式 */
+        .tabs { display: flex; background: #fff; border-radius: 8px 8px 0 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; }
+        .tab-item { padding: 15px 30px; font-size: 16px; cursor: pointer; border-bottom: 3px solid transparent; }
+        .tab-item.active { border-bottom-color: #165DFF; color: #165DFF; font-weight: bold; }
+        /* 面板样式 */
+        .panel-box { background: #fff; padding: 30px; border-radius: 0 0 8px 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 30px; }
+        .panel-item { display: none; }
+        .panel-item.active { display: block; }
+        /* 列表样式 */
+        .data-list { margin-top: 20px; }
+        .data-item { padding: 15px; border: 1px solid #e5e6eb; border-radius: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .data-item .info { flex: 1; }
+        .data-item .btn-group { display: flex; gap: 10px; }
+        .btn { padding: 6px 12px; border-radius: 4px; cursor: pointer; border: 1px solid #e5e6eb; background: #fff; }
+        .btn.edit { color: #165DFF; border-color: #165DFF; }
+        .btn.del { color: #ff4d4f; border-color: #ff4d4f; }
+        .empty-tip { text-align: center; padding: 50px 0; color: #999; }
+    </style>
+    <script src="global.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="logo">荔枝智慧农业平台 - 后台管理系统</div>
+            <button class="logout" id="logoutBtn">退出登录</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 标签页 -->
+        <div class="tabs">
+            <div class="tab-item active" data-target="userPanel">用户管理</div>
+            <div class="tab-item" data-target="orchardPanel">果园管理</div>
+            <div class="tab-item" data-target="supplyPanel">货源管理</div>
+            <div class="tab-item" data-target="tradePanel">交易管理</div>
+        </div>
+
+        <!-- 面板内容 -->
+        <div class="panel-box">
+            <!-- 用户管理面板 -->
+            <div class="panel-item active" id="userPanel">
+                <h3>用户管理</h3>
+                <div class="data-list" id="userList"></div>
+            </div>
+            <!-- 果园管理面板 -->
+            <div class="panel-item" id="orchardPanel">
+                <h3>果园管理</h3>
+                <div class="data-list" id="orchardList"></div>
+            </div>
+            <!-- 货源管理面板 -->
+            <div class="panel-item" id="supplyPanel">
+                <h3>货源管理</h3>
+                <div class="data-list" id="supplyList"></div>
+            </div>
+            <!-- 交易管理面板 -->
+            <div class="panel-item" id="tradePanel">
+                <h3>交易管理</h3>
+                <div class="data-list" id="tradeList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 1. 登录校验+管理员权限校验：非管理员直接跳回首页
+            const user = checkAuth();
+            if (!user || user.role !== 'admin') {
+                toast('无管理员权限，禁止访问', 'error');
+                setTimeout(() => window.location.href = 'index.html', 1500);
+                return;
+            }
+
+            // 2. 加载所有平台数据
+            const platformData = getPlatformData();
+            const adminUserList = JSON.parse(localStorage.getItem('lizhi_admin_user_list') || '[]');
+            const orchardList = platformData.orchard || [];
+            const supplyList = platformData.supply || [];
+            const tradeList = platformData.trade || [];
+
+            // 3. 核心：修复标签页点击 - 所有标签页都能正常切换
+            document.querySelectorAll('.tab-item').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // 移除所有激活状态
+                    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.panel-item').forEach(p => p.classList.remove('active'));
+                    // 激活当前标签和对应面板
+                    this.classList.add('active');
+                    document.getElementById(this.dataset.target).classList.add('active');
+                });
+            });
+
+            // 4. 渲染用户管理数据
+            function renderUserList() {
+                const container = document.getElementById('userList');
+                if (adminUserList.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">暂无用户数据</div>';
+                    return;
+                }
+                container.innerHTML = adminUserList.map(item => `
+                    <div class="data-item">
+                        <div class="info">
+                            ID：${item.id} | 姓名：${item.name} | 手机号：${item.phone} | 
+                            角色：${item.role === 'grower' ? '种植户' : item.role === 'merchant' ? '采购商' : '管理员'} | 
+                            信用：${item.creditLevel} | 状态：${item.status === 'normal' ? '正常' : '禁用'}
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn edit">编辑</button>
+                            <button class="btn del">${item.status === 'normal' ? '禁用' : '启用'}</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 5. 渲染果园管理数据
+            function renderOrchardList() {
+                const container = document.getElementById('orchardList');
+                if (orchardList.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">暂无果园数据</div>';
+                    return;
+                }
+                container.innerHTML = orchardList.map(item => `
+                    <div class="data-item">
+                        <div class="info">
+                            名称：${item.name} | 主人：${item.ownerName} | 面积：${item.area}亩 | 
+                            产量：${item.yield}斤 | 等级：${item.grade} | 状态：${item.status}
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn edit">审核</button>
+                            <button class="btn del">删除</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 6. 渲染货源管理数据
+            function renderSupplyList() {
+                const container = document.getElementById('supplyList');
+                if (supplyList.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">暂无货源数据</div>';
+                    return;
+                }
+                container.innerHTML = supplyList.map(item => `
+                    <div class="data-item">
+                        <div class="info">
+                            品种：${item.product} | 果园：${item.orchardName} | 数量：${item.quantity}斤 | 
+                            单价：¥${item.price} | 上市：${item.harvestTime} | 状态：${item.status}
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn edit">审核</button>
+                            <button class="btn del">删除</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 7. 渲染交易管理数据
+            function renderTradeList() {
+                const container = document.getElementById('tradeList');
+                if (tradeList.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">暂无交易数据</div>';
+                    return;
+                }
+                container.innerHTML = tradeList.map(item => `
+                    <div class="data-item">
+                        <div class="info">
+                            品种：${item.product} | 卖家：${item.sellerName} | 买家：${item.buyerName} | 
+                            数量：${item.quantity}斤 | 金额：¥${item.amount} | 状态：${item.status}
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn edit">更新状态</button>
+                            <button class="btn del">删除</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 8. 退出登录
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                if (await confirm('确认退出？', '退出后将返回登录页')) logout();
+            });
+
+            // 9. 页面加载渲染所有数据
+            window.onload = function() {
+                loading(true);
+                setTimeout(() => {
+                    renderUserList();
+                    renderOrchardList();
+                    renderSupplyList();
+                    renderTradeList();
+                    loading(false);
+                }, 500);
+            };
+        })();
+    </script>
+</body>
+</html>

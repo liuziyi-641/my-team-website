@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>荔枝智慧农业平台 - 首页</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", 微软雅黑, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        a {
+            text-decoration: none;
+            color: #165DFF;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+            background-color: #165DFF;
+            color: #fff;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #0E42C1;
+        }
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+        /* 头部样式 */
+        .header {
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #165DFF;
+            display: flex;
+            align-items: center;
+        }
+        .logo i {
+            margin-right: 8px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-info span {
+            font-size: 14px;
+        }
+        .logout-btn {
+            background-color: #ff4d4f;
+        }
+        .logout-btn:hover {
+            background-color: #d9363e;
+        }
+        /* 导航样式 */
+        .nav {
+            margin: 20px 0;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 0 20px;
+        }
+        .nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        .nav li {
+            padding: 15px 0;
+            font-size: 16px;
+            position: relative;
+        }
+        .nav li a {
+            color: #333;
+        }
+        .nav li a:hover, .nav li a.active {
+            color: #165DFF;
+        }
+        .nav li a.active::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: #165DFF;
+            border-radius: 3px;
+        }
+        /* 内容模块样式 */
+        .content {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .module {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 20px;
+        }
+        .module-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e6eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .module-title a {
+            font-size: 14px;
+            font-weight: normal;
+        }
+        /* 列表项样式 */
+        .orchard-item, .supply-item, .demand-item, .trade-item {
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e5e6eb;
+            margin-bottom: 10px;
+            transition: box-shadow 0.3s;
+        }
+        .orchard-item:hover, .supply-item:hover, .demand-item:hover, .trade-item:hover {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .orchard-item h4, .supply-item h4, .demand-item h4, .trade-item h4 {
+            margin-bottom: 8px;
+            color: #165DFF;
+        }
+        .orchard-item p, .supply-item p, .demand-item p, .trade-item p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        /* 空数据提示 */
+        .empty-tip {
+            text-align: center;
+            padding: 40px 0;
+            color: #999;
+            font-size: 14px;
+        }
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .nav ul {
+                gap: 15px;
+            }
+            .nav li {
+                font-size: 14px;
+            }
+        }
+    </style>
+    <!-- 引入全局核心JS（和index.html同目录） -->
+    <script src="global.js"></script>
+</head>
+<body>
+    <!-- 头部 -->
+    <div class="header">
+        <div class="container">
+            <div class="logo">荔枝智慧农业平台</div>
+            <div class="user-info">
+                <span id="userName">欢迎您</span>
+                <button class="logout-btn" id="logoutBtn">退出登录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导航 -->
+    <div class="container">
+        <div class="nav">
+            <ul>
+                <li><a href="index.html" class="active">首页</a></li>
+                <li><a href="ai-assess.html">果园评估</a></li>
+                <li><a href="insurance-hall.html">保障大厅</a></li>
+                <li><a href="marketplace.html">产销大厅</a></li>
+                <li><a href="user-center.html">个人中心</a></li>
+                <li><a href="admin-system.html" id="adminNav">后台管理</a></li>
+            </ul>
+        </div>
+
+        <!-- 核心内容 -->
+        <div class="content">
+            <!-- 我的果园 -->
+            <div class="module">
+                <div class="module-title">我的果园 <a href="ai-assess.html">查看全部</a></div>
+                <div id="orchardList" class="module-content"></div>
+            </div>
+
+            <!-- 我的货源 -->
+            <div class="module">
+                <div class="module-title">我的货源 <a href="marketplace.html">发布/管理</a></div>
+                <div id="mySupply" class="module-content"></div>
+            </div>
+
+            <!-- 最新采购需求 -->
+            <div class="module">
+                <div class="module-title">最新采购需求 <a href="marketplace.html">查看全部</a></div>
+                <div id="demandList" class="module-content"></div>
+            </div>
+
+            <!-- 我的交易记录 -->
+            <div class="module">
+                <div class="module-title">我的交易记录 <a href="marketplace.html">查看全部</a></div>
+                <div id="myTrade" class="module-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本代码（修复所有语法错误，自动加载数据） -->
+    <script>
+        // 立即执行函数包裹 - 解决Illegal return语法错误
+        (function() {
+            // 1. 登录状态校验，未登录自动跳回登录页
+            const user = checkAuth();
+            if (!user) return;
+
+            // 2. 初始化页面用户名
+            document.getElementById('userName').innerText = `欢迎您，${user.name}`;
+            // 普通用户隐藏后台管理入口
+            if (user.role !== 'admin') {
+                document.getElementById('adminNav').style.display = 'none';
+            }
+
+            // 3. 加载平台所有基础数据
+            const platformData = getPlatformData();
+            const orchardList = platformData.orchard || [];    // 果园数据
+            const supplyList = platformData.supply || [];      // 货源数据
+            const demandList = platformData.demand || [];      // 采购需求数据
+            const tradeList = platformData.trade || [];        // 交易记录数据
+
+            // 4. 渲染【我的果园】模块
+            function renderOrchardList() {
+                const container = document.getElementById('orchardList');
+                if (orchardList.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">暂无果园数据，快去添加吧！</div>';
+                    return;
+                }
+                // 只显示当前用户的果园
+                const myOrchard = orchardList.filter(item => item.ownerId === user.id);
+                container.innerHTML = myOrchard.map(orchard => `
+                    <div class="orchard-item">
+                        <h4>${orchard.name}</h4>
+                        <p>果园面积：${orchard.area} 亩</p>
+                        <p>预计产量：${orchard.yield} 斤</p>
+                        <p>果园等级：${orchard.grade}</p>
+                        <p>认证状态：${orchard.status}</p>
+                        <p>种植品种：${orchard.product || '未填写'}</p>
+                    </div>
+                `).join('');
+            }
+
+            // 5. 渲染【我的货源】模块
+            function renderMySupply() {
+                const container = document.getElementById('mySupply');
+                // 只显示当前用户发布的货源
+                const mySupply = supplyList.filter(item => item.ownerId === user.id);
+                if (mySupply.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">暂无发布的货源，快去产销大厅发布吧！</div>';
+                    return;
+                }
+                container.innerHTML = mySupply.map(supply => `
+                    <div class="supply-item">
+                        <h4>${supply.product}</h4>
+                        <p>所属果园：${supply.orchardName}</p>
+                        <p>供应数量：${supply.quantity} 斤</p>
+                        <p>单价：¥${supply.price}/斤</p>
+                        <p>预计上市：${supply.harvestTime}</p>
+                        <p>货源状态：${supply.status}</p>
+                    </div>
+                `).join('');
+            }
+
+            // 6. 渲染【最新采购需求】模块
+            function renderDemandList() {
+                const container = document.getElementById('demandList');
+                if (demandList.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">暂无最新采购需求</div>';
+                    return;
+                }
+                // 取前3条最新需求展示
+                const newDemand = demandList.slice(0, 3);
+                container.innerHTML = newDemand.map(demand => `
+                    <div class="demand-item">
+                        <h4>${demand.product}</h4>
+                        <p>采购商：${demand.buyerCompany}</p>
+                        <p>需求数量：${demand.quantity} 斤</p>
+                        <p>价格区间：¥${demand.priceRange}/斤</p>
+                        <p>交货地址：${demand.address}</p>
+                        <p>紧急程度：${demand.status}</p>
+                    </div>
+                `).join('');
+            }
+
+            // 7. 渲染【我的交易记录】模块
+            function renderMyTrade() {
+                const container = document.getElementById('myTrade');
+                // 只显示当前用户的交易（买家/卖家都是）
+                const myTrade = tradeList.filter(item => item.buyerId === user.id || item.sellerId === user.id);
+                if (myTrade.length === 0) {
+                    container.innerHTML = '<div class="empty-tip">暂无交易记录</div>';
+                    return;
+                }
+                container.innerHTML = myTrade.map(trade => `
+                    <div class="trade-item">
+                        <h4>${trade.product}</h4>
+                        <p>交易身份：${trade.sellerId === user.id ? '卖家' : '买家'}</p>
+                        <p>交易对象：${trade.sellerId === user.id ? trade.buyerName : trade.sellerName}</p>
+                        <p>交易数量：${trade.quantity} 斤</p>
+                        <p>交易金额：¥${trade.amount}</p>
+                        <p>交易时间：${trade.time}</p>
+                        <p>交易状态：${trade.status}</p>
+                    </div>
+                `).join('');
+            }
+
+            // 8. 登出按钮绑定事件（带确认弹窗）
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                const isConfirm = await confirm('确认退出？', '退出后将返回登录页面，是否继续？');
+                if (isConfirm) {
+                    logout(); // 调用global.js的登出方法
+                }
+            });
+
+            // 9. 页面加载完成后，显示加载动画并渲染所有数据
+            window.onload = function() {
+                loading(true); // 显示全局加载动画
+                // 延迟500ms渲染，模拟加载过程，体验更友好
+                setTimeout(() => {
+                    renderOrchardList();
+                    renderMySupply();
+                    renderDemandList();
+                    renderMyTrade();
+                    loading(false); // 隐藏加载动画
+                }, 500);
+            };
+        })();
+    </script>
+</body>
+</html>
